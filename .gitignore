@@ -1,0 +1,8 @@
+bin/
+obj/
+
+# Configuración local con credenciales
+appsettings.json
+
+# VS Code
+.vscode/
