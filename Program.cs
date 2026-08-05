@@ -6,6 +6,9 @@ var productoRepository = new ProductoRepository();
 
 Usuario? usuarioActual = null;
 
+// =========================
+// LOGIN
+// =========================
 while (usuarioActual == null)
 {
     Console.Clear();
@@ -22,13 +25,12 @@ while (usuarioActual == null)
 
     try
     {
-        usuarioActual =
-            usuarioRepository.Login(correo, contraseña);
+        usuarioActual = usuarioRepository.Login(correo, contraseña);
 
         if (usuarioActual == null)
         {
             Console.WriteLine();
-            Console.WriteLine("X Usuario o contraseña incorrectos.");
+            Console.WriteLine("❌ Usuario o contraseña incorrectos.");
             Pausar();
         }
     }
@@ -40,6 +42,9 @@ while (usuarioActual == null)
     }
 }
 
+// =========================
+// MENÚ PRINCIPAL
+// =========================
 bool salir = false;
 
 while (!salir)
@@ -53,7 +58,8 @@ while (!salir)
 
     Console.WriteLine("1. Ver productos");
     Console.WriteLine("2. Registrar producto");
-    Console.WriteLine("3. Cerrar sesión");
+    Console.WriteLine("3. Buscar producto");
+    Console.WriteLine("4. Cerrar sesión");
 
     Console.WriteLine();
     Console.Write("Seleccione una opción: ");
@@ -71,16 +77,24 @@ while (!salir)
             break;
 
         case "3":
+            BuscarProducto();
+            break;
+
+        case "4":
             salir = true;
             break;
 
         default:
-            Console.WriteLine("Opción inválida.");
+            Console.WriteLine();
+            Console.WriteLine("❌ Opción inválida.");
             Pausar();
             break;
     }
 }
 
+// =========================
+// MOSTRAR PRODUCTOS
+// =========================
 void MostrarProductos()
 {
     Console.Clear();
@@ -88,22 +102,102 @@ void MostrarProductos()
     Console.WriteLine("===== PRODUCTOS =====");
     Console.WriteLine();
 
-    var productos =
-        productoRepository.ObtenerTodos(usuarioActual!.IdNegocio);
-
-    foreach (var producto in productos)
+    try
     {
-        Console.WriteLine(
-            $"{producto.Codigo} | " +
-            $"{producto.Nombre} | " +
-            $"Gs. {producto.PrecioVenta:N0} | " +
-            $"Stock: {producto.Cantidad}"
-        );
+        var productos =
+            productoRepository.ObtenerTodos(usuarioActual!.IdNegocio);
+
+        if (productos.Count == 0)
+        {
+            Console.WriteLine("No hay productos registrados.");
+        }
+        else
+        {
+            foreach (var producto in productos)
+            {
+                Console.WriteLine(
+                    $"{producto.Codigo} | " +
+                    $"{producto.Nombre} | " +
+                    $"Gs. {producto.PrecioVenta:N0} | " +
+                    $"Stock: {producto.Cantidad}"
+                );
+            }
+        }
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine($"Error: {ex.Message}");
     }
 
     Pausar();
 }
 
+// =========================
+// BUSCAR PRODUCTO
+// =========================
+void BuscarProducto()
+{
+    Console.Clear();
+
+    Console.WriteLine("===== BUSCAR PRODUCTO =====");
+    Console.WriteLine();
+
+    Console.Write("Nombre o código: ");
+    string termino = Console.ReadLine() ?? "";
+
+    if (string.IsNullOrWhiteSpace(termino))
+    {
+        Console.WriteLine();
+        Console.WriteLine("❌ Debe ingresar un nombre o código.");
+        Pausar();
+        return;
+    }
+
+    try
+    {
+        var productos =
+            productoRepository.Buscar(
+                usuarioActual!.IdNegocio,
+                termino
+            );
+
+        Console.WriteLine();
+
+        if (productos.Count == 0)
+        {
+            Console.WriteLine("❌ No se encontraron productos.");
+            Pausar();
+            return;
+        }
+
+        Console.WriteLine(
+            $"Se encontraron {productos.Count} producto(s):"
+        );
+
+        Console.WriteLine();
+
+        foreach (var producto in productos)
+        {
+            Console.WriteLine(
+                $"{producto.Codigo} | " +
+                $"{producto.Nombre} | " +
+                $"Gs. {producto.PrecioVenta:N0} | " +
+                $"Stock: {producto.Cantidad}"
+            );
+        }
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine();
+        Console.WriteLine($"Error: {ex.Message}");
+    }
+
+    Pausar();
+}
+
+// =========================
+// REGISTRAR PRODUCTO
+// =========================
 void RegistrarProducto()
 {
     Console.Clear();
@@ -161,9 +255,24 @@ void RegistrarProducto()
         Console.WriteLine();
 
         if (registrado)
-            Console.WriteLine("✓ Producto registrado correctamente");
+        {
+            Console.WriteLine(
+                "✅ Producto registrado correctamente."
+            );
+        }
         else
-            Console.WriteLine("X No se pudo registrar");
+        {
+            Console.WriteLine(
+                "❌ No se pudo registrar el producto."
+            );
+        }
+    }
+    catch (FormatException)
+    {
+        Console.WriteLine();
+        Console.WriteLine(
+            "❌ Uno de los valores numéricos no es válido."
+        );
     }
     catch (Exception ex)
     {
@@ -174,9 +283,15 @@ void RegistrarProducto()
     Pausar();
 }
 
+// =========================
+// PAUSA
+// =========================
 void Pausar()
 {
     Console.WriteLine();
-    Console.WriteLine("Presione ENTER para continuar...");
+    Console.WriteLine(
+        "Presione ENTER para continuar..."
+    );
+
     Console.ReadLine();
 }
