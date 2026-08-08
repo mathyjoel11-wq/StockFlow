@@ -57,40 +57,46 @@ while (!salir)
     Console.WriteLine();
 
     Console.WriteLine("1. Ver productos");
-    Console.WriteLine("2. Registrar producto");
-    Console.WriteLine("3. Buscar producto");
-    Console.WriteLine("4. Cerrar sesión");
+Console.WriteLine("2. Registrar producto");
+Console.WriteLine("3. Buscar producto");
+Console.WriteLine("4. Editar producto");
+Console.WriteLine("5. Cerrar sesión");
 
     Console.WriteLine();
     Console.Write("Seleccione una opción: ");
 
     string? opcion = Console.ReadLine();
 
-    switch (opcion)
-    {
-        case "1":
-            MostrarProductos();
-            break;
+switch (opcion)
+{
+    case "1":
+        MostrarProductos();
+        break;
 
-        case "2":
-            RegistrarProducto();
-            break;
+    case "2":
+        RegistrarProducto();
+        break;
 
-        case "3":
-            BuscarProducto();
-            break;
+    case "3":
+        BuscarProducto();
+        break;
 
-        case "4":
-            salir = true;
-            break;
+    case "4":
+        EditarProducto();
+        break;
 
-        default:
-            Console.WriteLine();
-            Console.WriteLine("❌ Opción inválida.");
-            Pausar();
-            break;
-    }
+    case "5":
+        salir = true;
+        break;
+
+    default:
+        Console.WriteLine();
+        Console.WriteLine("❌ Opción inválida.");
+        Pausar();
+        break;
 }
+    }
+
 
 // =========================
 // MOSTRAR PRODUCTOS
@@ -183,6 +189,209 @@ void BuscarProducto()
                 $"{producto.Nombre} | " +
                 $"Gs. {producto.PrecioVenta:N0} | " +
                 $"Stock: {producto.Cantidad}"
+            );
+        }
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine();
+        Console.WriteLine($"Error: {ex.Message}");
+    }
+
+    Pausar();
+}
+
+// =========================
+// EDITAR PRODUCTO
+// =========================
+
+void EditarProducto()
+{
+    Console.Clear();
+
+    Console.WriteLine("===== EDITAR PRODUCTO =====");
+    Console.WriteLine();
+
+    Console.Write("Código del producto: ");
+    string codigo = Console.ReadLine() ?? "";
+
+    if (string.IsNullOrWhiteSpace(codigo))
+    {
+        Console.WriteLine();
+        Console.WriteLine("❌ Debe ingresar un código.");
+        Pausar();
+        return;
+    }
+
+    try
+    {
+        var producto =
+            productoRepository.ObtenerPorCodigo(
+                usuarioActual!.IdNegocio,
+                codigo
+            );
+
+        if (producto == null)
+        {
+            Console.WriteLine();
+            Console.WriteLine("❌ Producto no encontrado.");
+            Pausar();
+            return;
+        }
+
+        Console.WriteLine();
+        Console.WriteLine("Producto encontrado:");
+        Console.WriteLine(
+            $"{producto.Codigo} | {producto.Nombre} | " +
+            $"Gs. {producto.PrecioVenta:N0} | " +
+            $"Stock: {producto.Cantidad}"
+        );
+
+        Console.WriteLine();
+        Console.WriteLine(
+            "Deje vacío y presione ENTER para mantener el valor actual."
+        );
+        Console.WriteLine();
+
+        // NOMBRE
+        Console.WriteLine($"Nombre actual: {producto.Nombre}");
+        Console.Write("Nuevo nombre: ");
+        string? nuevoNombre = Console.ReadLine();
+
+        if (!string.IsNullOrWhiteSpace(nuevoNombre))
+        {
+            producto.Nombre = nuevoNombre;
+        }
+
+        Console.WriteLine();
+
+        // DESCRIPCIÓN
+        Console.WriteLine(
+            $"Descripción actual: {producto.Descripcion}"
+        );
+        Console.Write("Nueva descripción: ");
+        string? nuevaDescripcion = Console.ReadLine();
+
+        if (!string.IsNullOrWhiteSpace(nuevaDescripcion))
+        {
+            producto.Descripcion = nuevaDescripcion;
+        }
+
+        Console.WriteLine();
+
+        // PRECIO COMPRA
+        Console.WriteLine(
+            $"Precio compra actual: Gs. {producto.PrecioCompra:N0}"
+        );
+        Console.Write("Nuevo precio compra: ");
+        string? nuevoPrecioCompra = Console.ReadLine();
+
+        if (!string.IsNullOrWhiteSpace(nuevoPrecioCompra))
+        {
+            if (decimal.TryParse(
+                nuevoPrecioCompra,
+                out decimal precioCompra))
+            {
+                producto.PrecioCompra = precioCompra;
+            }
+            else
+            {
+                Console.WriteLine("❌ Precio de compra inválido.");
+                Pausar();
+                return;
+            }
+        }
+
+        Console.WriteLine();
+
+        // PRECIO VENTA
+        Console.WriteLine(
+            $"Precio venta actual: Gs. {producto.PrecioVenta:N0}"
+        );
+        Console.Write("Nuevo precio venta: ");
+        string? nuevoPrecioVenta = Console.ReadLine();
+
+        if (!string.IsNullOrWhiteSpace(nuevoPrecioVenta))
+        {
+            if (decimal.TryParse(
+                nuevoPrecioVenta,
+                out decimal precioVenta))
+            {
+                producto.PrecioVenta = precioVenta;
+            }
+            else
+            {
+                Console.WriteLine("❌ Precio de venta inválido.");
+                Pausar();
+                return;
+            }
+        }
+
+        Console.WriteLine();
+
+        // CANTIDAD
+        Console.WriteLine(
+            $"Cantidad actual: {producto.Cantidad}"
+        );
+        Console.Write("Nueva cantidad: ");
+        string? nuevaCantidad = Console.ReadLine();
+
+        if (!string.IsNullOrWhiteSpace(nuevaCantidad))
+        {
+            if (int.TryParse(
+                nuevaCantidad,
+                out int cantidad))
+            {
+                producto.Cantidad = cantidad;
+            }
+            else
+            {
+                Console.WriteLine("❌ Cantidad inválida.");
+                Pausar();
+                return;
+            }
+        }
+
+        Console.WriteLine();
+
+        // STOCK MÍNIMO
+        Console.WriteLine(
+            $"Stock mínimo actual: {producto.StockMinimo}"
+        );
+        Console.Write("Nuevo stock mínimo: ");
+        string? nuevoStockMinimo = Console.ReadLine();
+
+        if (!string.IsNullOrWhiteSpace(nuevoStockMinimo))
+        {
+            if (int.TryParse(
+                nuevoStockMinimo,
+                out int stockMinimo))
+            {
+                producto.StockMinimo = stockMinimo;
+            }
+            else
+            {
+                Console.WriteLine("❌ Stock mínimo inválido.");
+                Pausar();
+                return;
+            }
+        }
+
+        bool actualizado =
+            productoRepository.Actualizar(producto);
+
+        Console.WriteLine();
+
+        if (actualizado)
+        {
+            Console.WriteLine(
+                "✅ Producto actualizado correctamente."
+            );
+        }
+        else
+        {
+            Console.WriteLine(
+                "❌ No se pudo actualizar el producto."
             );
         }
     }
