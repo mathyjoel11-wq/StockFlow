@@ -309,6 +309,43 @@ public bool Actualizar(Producto producto)
     return filasAfectadas > 0;
 }
 
+
+
+// =========================
+// DESACTIVAR PRODUCTO
+// =========================
+public bool Desactivar(int idNegocio, int idProducto)
+{
+    using var connection = DatabaseConnection.GetConnection();
+    connection.Open();
+
+    string sql = @"
+        UPDATE productos
+        SET activo = FALSE
+        WHERE id_producto = @idProducto
+          AND id_negocio = @idNegocio
+          AND activo = TRUE;
+    ";
+
+    using var command = new NpgsqlCommand(sql, connection);
+
+    command.Parameters.AddWithValue(
+        "@idProducto",
+        idProducto
+    );
+
+    command.Parameters.AddWithValue(
+        "@idNegocio",
+        idNegocio
+    );
+
+    int filasAfectadas = command.ExecuteNonQuery();
+
+    return filasAfectadas > 0;
+}
+
+
+
     // =========================
     // AGREGAR PRODUCTO
     // =========================

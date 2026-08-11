@@ -60,7 +60,8 @@ while (!salir)
 Console.WriteLine("2. Registrar producto");
 Console.WriteLine("3. Buscar producto");
 Console.WriteLine("4. Editar producto");
-Console.WriteLine("5. Cerrar sesión");
+Console.WriteLine("5. Desactivar producto");
+Console.WriteLine("6. Cerrar sesión");
 
     Console.WriteLine();
     Console.Write("Seleccione una opción: ");
@@ -86,9 +87,16 @@ switch (opcion)
         break;
 
     case "5":
-        salir = true;
+        DesactivarProducto();
         break;
 
+    case "6":
+        salir = true;
+        Console.WriteLine();
+        Console.WriteLine("✅ Sesión cerrada.");
+        Pausar();
+        break;
+    
     default:
         Console.WriteLine();
         Console.WriteLine("❌ Opción inválida.");
@@ -403,6 +411,105 @@ void EditarProducto()
 
     Pausar();
 }
+
+
+
+void DesactivarProducto()
+{
+    Console.Clear();
+
+    Console.WriteLine("===== DESACTIVAR PRODUCTO =====");
+    Console.WriteLine();
+
+    Console.Write("Código del producto: ");
+    string codigo = Console.ReadLine() ?? "";
+
+    if (string.IsNullOrWhiteSpace(codigo))
+    {
+        Console.WriteLine();
+        Console.WriteLine("❌ Debe ingresar un código.");
+        Pausar();
+        return;
+    }
+
+    try
+    {
+        var producto =
+            productoRepository.ObtenerPorCodigo(
+                usuarioActual!.IdNegocio,
+                codigo
+            );
+
+        if (producto == null)
+        {
+            Console.WriteLine();
+            Console.WriteLine("❌ Producto no encontrado.");
+            Pausar();
+            return;
+        }
+
+        Console.WriteLine();
+        Console.WriteLine("Producto encontrado:");
+        Console.WriteLine(
+            $"{producto.Codigo} | " +
+            $"{producto.Nombre} | " +
+            $"Gs. {producto.PrecioVenta:N0} | " +
+            $"Stock: {producto.Cantidad}"
+        );
+
+        Console.WriteLine();
+        Console.Write(
+            $"⚠ ¿Está seguro que desea desactivar " +
+            $"{producto.Nombre}? (S/N): "
+        );
+
+        string confirmacion =
+            (Console.ReadLine() ?? "")
+            .Trim()
+            .ToUpper();
+
+        if (confirmacion != "S")
+        {
+            Console.WriteLine();
+            Console.WriteLine(
+                "Operación cancelada. El producto sigue activo."
+            );
+
+            Pausar();
+            return;
+        }
+
+        bool desactivado =
+            productoRepository.Desactivar(
+                usuarioActual.IdNegocio,
+                producto.IdProducto
+            );
+
+        Console.WriteLine();
+
+        if (desactivado)
+        {
+            Console.WriteLine(
+                "✅ Producto desactivado correctamente."
+            );
+        }
+        else
+        {
+            Console.WriteLine(
+                "❌ No se pudo desactivar el producto."
+            );
+        }
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine();
+        Console.WriteLine($"Error: {ex.Message}");
+    }
+
+    Pausar();
+}
+
+
 
 // =========================
 // REGISTRAR PRODUCTO
