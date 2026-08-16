@@ -78,6 +78,79 @@ public class ProductoRepository
         return productos;
     }
 
+// =========================
+// OBTENER PRODUCTOS CON STOCK BAJO
+// =========================
+public List<Producto> ObtenerStockBajo(int idNegocio)
+{
+    var productos = new List<Producto>();
+
+    using var connection = DatabaseConnection.GetConnection();
+    connection.Open();
+
+    string sql = @"
+        SELECT
+            id_producto,
+            id_negocio,
+            id_categoria,
+            codigo,
+            nombre,
+            descripcion,
+            precio_compra,
+            precio_venta,
+            cantidad,
+            stock_minimo,
+            activo
+        FROM productos
+        WHERE id_negocio = @idNegocio
+          AND activo = TRUE
+          AND cantidad <= stock_minimo
+        ORDER BY cantidad ASC, nombre ASC;
+    ";
+
+    using var command = new NpgsqlCommand(sql, connection);
+
+    command.Parameters.AddWithValue(
+        "@idNegocio",
+        idNegocio
+    );
+
+    using var reader = command.ExecuteReader();
+
+    while (reader.Read())
+    {
+        var producto = new Producto
+        {
+            IdProducto = reader.GetInt32(0),
+            IdNegocio = reader.GetInt32(1),
+
+            IdCategoria = reader.IsDBNull(2)
+                ? null
+                : reader.GetInt32(2),
+
+            Codigo = reader.IsDBNull(3)
+                ? null
+                : reader.GetString(3),
+
+            Nombre = reader.GetString(4),
+
+            Descripcion = reader.IsDBNull(5)
+                ? null
+                : reader.GetString(5),
+
+            PrecioCompra = reader.GetDecimal(6),
+            PrecioVenta = reader.GetDecimal(7),
+            Cantidad = reader.GetInt32(8),
+            StockMinimo = reader.GetInt32(9),
+            Activo = reader.GetBoolean(10)
+        };
+
+        productos.Add(producto);
+    }
+
+    return productos;
+}
+
     // =========================
     // BUSCAR PRODUCTO
     // =========================

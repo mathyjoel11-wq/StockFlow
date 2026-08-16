@@ -56,12 +56,57 @@ while (!salir)
     Console.WriteLine($"Rol: {usuarioActual.Rol}");
     Console.WriteLine();
 
-    Console.WriteLine("1. Ver productos");
+    try
+{
+    var alertasStock =
+        productoRepository.ObtenerStockBajo(
+            usuarioActual!.IdNegocio
+        );
+
+    if (alertasStock.Count > 0)
+    {
+        int sinStock =
+            alertasStock.Count(p => p.Cantidad == 0);
+
+        int stockBajo =
+            alertasStock.Count(p => p.Cantidad > 0);
+
+        Console.WriteLine("⚠ ALERTAS DE INVENTARIO");
+
+        if (sinStock > 0)
+        {
+            Console.WriteLine(
+                $"🚨 {sinStock} producto(s) sin stock."
+            );
+        }
+
+        if (stockBajo > 0)
+        {
+            Console.WriteLine(
+                $"⚠ {stockBajo} producto(s) con stock bajo."
+            );
+        }
+
+        Console.WriteLine(
+            "Seleccione la opción 6 para ver los detalles."
+        );
+
+        Console.WriteLine();
+    }
+}
+catch (Exception)
+{
+    // El menú continúa funcionando aunque
+    // falle temporalmente la consulta.
+}
+
+Console.WriteLine("1. Ver productos");
 Console.WriteLine("2. Registrar producto");
 Console.WriteLine("3. Buscar producto");
 Console.WriteLine("4. Editar producto");
 Console.WriteLine("5. Desactivar producto");
-Console.WriteLine("6. Cerrar sesión");
+Console.WriteLine("6. Ver alertas de stock");
+Console.WriteLine("7. Cerrar sesión");
 
     Console.WriteLine();
     Console.Write("Seleccione una opción: ");
@@ -91,19 +136,43 @@ switch (opcion)
         break;
 
     case "6":
-        salir = true;
-        Console.WriteLine();
-        Console.WriteLine("✅ Sesión cerrada.");
-        Pausar();
+        MostrarAlertasStock();
         break;
-    
+
+    case "7":
+        salir = true;
+        break;
+
     default:
         Console.WriteLine();
         Console.WriteLine("❌ Opción inválida.");
         Pausar();
         break;
 }
+
+try
+{
+    var alertas =
+        productoRepository.ObtenerStockBajo(
+            usuarioActual!.IdNegocio
+        );
+
+    if (alertas.Count > 0)
+    {
+        Console.WriteLine(
+            $"⚠ {alertas.Count} producto(s) con stock bajo."
+        );
+
+        Console.WriteLine();
     }
+}
+catch
+{
+    // Si falla la consulta de alertas,
+    // el menú puede seguir funcionando.
+}
+
+}
 
 
 // =========================
@@ -140,6 +209,69 @@ void MostrarProductos()
     }
     catch (Exception ex)
     {
+        Console.WriteLine($"Error: {ex.Message}");
+    }
+
+    Pausar();
+}
+
+// =========================
+// MOSTRAR ALERTAS DE STOCK
+// =========================
+void MostrarAlertasStock()
+{
+    Console.Clear();
+
+    Console.WriteLine("===== ALERTAS DE STOCK =====");
+    Console.WriteLine();
+
+    try
+    {
+        var productos =
+            productoRepository.ObtenerStockBajo(
+                usuarioActual!.IdNegocio
+            );
+
+        if (productos.Count == 0)
+        {
+            Console.WriteLine(
+                "✅ Todos los productos tienen stock suficiente."
+            );
+
+            Pausar();
+            return;
+        }
+
+        foreach (var producto in productos)
+        {
+            if (producto.Cantidad == 0)
+            {
+                Console.WriteLine("🚨 SIN STOCK");
+            }
+            else
+            {
+                Console.WriteLine("⚠ STOCK BAJO");
+            }
+
+            Console.WriteLine(
+                $"{producto.Codigo} | {producto.Nombre}"
+            );
+
+            Console.WriteLine(
+                $"Stock actual: {producto.Cantidad} | " +
+                $"Stock mínimo: {producto.StockMinimo}"
+            );
+
+            Console.WriteLine();
+        }
+
+        Console.WriteLine(
+            $"⚠ {productos.Count} producto(s) necesitan reposición."
+        );
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine();
         Console.WriteLine($"Error: {ex.Message}");
     }
 
