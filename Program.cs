@@ -150,28 +150,6 @@ switch (opcion)
         break;
 }
 
-try
-{
-    var alertas =
-        productoRepository.ObtenerStockBajo(
-            usuarioActual!.IdNegocio
-        );
-
-    if (alertas.Count > 0)
-    {
-        Console.WriteLine(
-            $"⚠ {alertas.Count} producto(s) con stock bajo."
-        );
-
-        Console.WriteLine();
-    }
-}
-catch
-{
-    // Si falla la consulta de alertas,
-    // el menú puede seguir funcionando.
-}
-
 }
 
 
